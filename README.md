@@ -1,0 +1,35 @@
+# Paperboy Voxel — Oak St. Express
+
+A Borderlands-inked 3D voxel arcade tribute to classic *Paperboy*, built with **Three.js (r174)** and zero external build dependencies.
+
+**Play Online:** [https://luaproxy1993.github.io/voxel-paperboy/](https://luaproxy1993.github.io/voxel-paperboy/)
+
+![Paperboy Voxel Gameplay](preview.png)
+
+## Features
+- **Borderlands-Style Cel-Shaded Voxels**: Hand-inked procedural wear/hatch textures, 4-band toon shading, uniform-thickness vertex-extruded black outlines, and golden-hour comic shadows.
+- **Varied Suburban Street (Oak St.)**: 20 houses across 5 voxel architectural archetypes (porch bungalow, garage colonial, steep-roof cottage, brick corner shop with awning, split-level modern), varied fences, trees, lawn props, traffic cones, trenches, puddles, ramps, moving cars, stray dogs, and a checkered finish arch.
+- **Momentum-Coupled Throw Physics**: Fixed base throw impulse coupled with your bike's forward velocity (`1.15x` speed inheritance), acceleration/braking, and lateral steering—accelerate and lean left to whip papers deep into house windows, or ease off the throttle for tight curb mailbox drops.
+- **Arcade Interactions**:
+  - **Golden Mailboxes (Subscribers)**: Deliver for `+250 x Combo` points.
+  - **Stray Dogs**: Hit with a newspaper to bonk and stun them (`BONK! +150`) with spinning voxel stars.
+  - **Windows**: Smash non-subscriber windows (`CRASH! +200`) with flying glass shards—watch out for subscriber windows (`OOPS! -100`)!
+  - **Newspaper Bundles**: Ride over cyan-ringed road bundles for `+6 PAPERS`.
+- **Synthesized Web Audio SFX**: Pure Web Audio API arcade sound effects with a top-right mute toggle (`M`).
+- **Mobile Multi-Touch & Desktop Ready**: Independent `pointerId` tracking lets you drag the virtual left joystick while tapping `THROW` and `JUMP` simultaneously, while desktop browsers frame the 9:16 portrait viewport cleanly.
+
+## Controls
+| Action | Mobile / Touch | Desktop / Keyboard |
+|---|---|---|
+| Steer & Speed | Left Virtual Joystick | `W A S D` or `Arrow Keys` |
+| Throw Newspaper | `THROW` button | `Space` or `J` |
+| Jump | `JUMP` button | `Shift` or `K` |
+| Mute / Unmute SFX | Top-right speaker button | `M` |
+
+## Run Locally
+Serve the repository root with any static HTTP server:
+```bash
+npx serve .
+# or
+python3 -m http.server 8080
+```

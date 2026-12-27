@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Paperboy Voxel — Oak St. Express</title>
+<style>
+@font-face{font-family:'Bangers';src:url('fonts/Bangers-Regular.ttf')}
+@font-face{font-family:'Luckiest';src:url('fonts/LuckiestGuy-Regular.ttf')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+  background:#120d1a;
+  background-image:radial-gradient(circle at 50% 35%, #2b1d3d 0%, #120d1a 72%);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bangers',sans-serif;
+}
+#stageWrap{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;gap:28px;
+  width:100%;height:100%;
+}
+#app{
+  position:relative;
+  width:100vw;height:100dvh;
+  overflow:hidden;
+  background:#1a1420;
+  container-type:size;
+  touch-action:none;
+}
+@media (min-aspect-ratio: 10/16) {
+  #app{
+    height:min(96dvh, 960px);
+    width:calc(min(96dvh, 960px) * 9 / 16);
+    border:4px solid #0b0910;
+    border-radius:14px;
+    box-shadow:0 22px 60px rgba(0,0,0,.78), 0 0 0 2px #3b2d4d;
+  }
+}
+#deskHint{
+  display:none;
+  color:#d9cce8;
+  width:210px;
+  background:#17131d;
+  border:3px solid #0b0910;
+  box-shadow:5px 6px 0 #0b0910, inset 0 0 0 2px #3a3146;
+  padding:16px 18px;
+  letter-spacing:0.06em;
+  line-height:1.45;
+  transform:skewX(-3deg);
+}
+#deskHint > *{transform:skewX(3deg)}
+#deskHint h3{margin:0 0 10px;font-size:24px;color:#ffc93a;text-shadow:2px 2px 0 #000}
+#deskHint .row{font-size:17px;margin:6px 0;color:#fff;text-shadow:1px 1px 0 #000}
+#deskHint .kcap{display:inline-block;background:#2f263d;border:2px solid #0b0910;padding:1px 6px;color:#ffe14a;margin-right:4px}
+#deskHint .tip{margin-top:12px;font-size:15px;color:#9ff4ff;font-family:system-ui,-apple-system,sans-serif;font-weight:700;line-height:1.35}
+@media (min-width: 960px) and (min-aspect-ratio: 11/10) {
+  #deskHint{display:block}
+}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#ui{position:absolute;inset:0;pointer-events:none;font-family:'Bangers',sans-serif;color:#fff}
+.plaque{
+  position:absolute;background:#17131d;
+  border:0.55cqh solid #0b0910;
+  box-shadow:0.35cqh 0.45cqh 0 #0b0910, inset 0 0 0 0.25cqh #3a3146;
+  transform:skewX(-9deg);padding:0.3cqh 1.3cqh 0.45cqh;
+}
+.plaque .in{transform:skewX(9deg);display:flex;flex-direction:column;align-items:center;line-height:1}
+.lbl{font-size:1.65cqh;letter-spacing:0.14cqh;color:#ffc93a;text-shadow:0.15cqh 0.15cqh 0 #000}
+.val{font-size:3.4cqh;color:#fff;text-shadow:0.25cqh 0.25cqh 0 #000;letter-spacing:0.1cqh}
+#pScore{left:2.4%;top:1.9%;min-width:24%}
+#pPapers{left:36.5%;top:1.5%;min-width:21%;background:#b3261e}
+#pPapers .lbl{color:#ffe7a3}
+#pCombo{right:13.5%;top:1.9%;min-width:17%}
+#btnMute{
+  position:absolute;right:2.2%;top:1.9%;
+  width:5.4cqh;height:5.4cqh;
+  background:#17131d;border:0.5cqh solid #0b0910;
+  box-shadow:0.3cqh 0.4cqh 0 #0b0910, inset 0 0 0 0.2cqh #3a3146;
+  border-radius:1.1cqh;
+  pointer-events:auto;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  padding:0;color:#ffe14a;
+}
+#btnMute svg{width:62%;height:62%;fill:currentColor}
+#btnMute.muted{color:#887a99;background:#221c2c}
+#pSpeed{left:2.4%;top:10.0%;width:23%;padding-bottom:0.75cqh}
+#speedbar{width:100%;height:1.25cqh;background:#2a2433;border:0.28cqh solid #000;margin-top:0.35cqh;position:relative;overflow:hidden}
+#speedfill{position:absolute;left:0;top:0;bottom:0;width:40%;background:repeating-linear-gradient(90deg,#ffc93a 0 1.2cqh,#f29b1d 1.2cqh 1.6cqh)}
+#pHearts{
+  left:35.5%;top:10.0%;padding:0.45cqh 1.1cqh;
+  display:flex;align-items:center;justify-content:center;
+}
+#heartsRow{display:flex;gap:0.55cqh;align-items:center}
+.heart{width:2.5cqh;height:2.5cqh;transition:transform .2s, opacity .2s}
+.heart.lost{opacity:0.22;transform:scale(0.8)}
+#pProg{right:2.4%;top:10.0%;width:26%;padding-bottom:0.75cqh}
+#progbar{width:100%;height:1.25cqh;background:#2a2433;border:0.28cqh solid #000;margin-top:0.35cqh;position:relative}
+#progfill{position:absolute;left:0;top:0;bottom:0;width:0%;background:#5fd0c5}
+#progdot{position:absolute;top:-0.55cqh;width:1.1cqh;height:2.3cqh;background:#fff;border:0.25cqh solid #000;left:0}
+#pops{position:absolute;inset:0;overflow:hidden}
+.pop{
+  position:absolute;font-family:'Bangers';font-size:4.0cqh;color:#ffe14a;
+  text-shadow:0.3cqh 0.3cqh 0 #000,-0.15cqh -0.15cqh 0 #000,0.15cqh -0.15cqh 0 #000,-0.15cqh 0.15cqh 0 #000;
+  transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;
+}
+.pop.bad{color:#ff5a4a}
+.pop.bonk{color:#ffd23a;font-size:4.8cqh}
+.pop.crash{color:#9ff4ff;font-size:4.8cqh}
+.pop.combo{color:#7ff0e0;font-size:3.2cqh}
+.pop.pickup{color:#7effa8;font-size:4.2cqh}
+#joy{
+  position:absolute;left:4.5%;bottom:3.2%;
+  width:24cqh;height:24cqh;max-width:34cqw;max-height:34cqw;
+  border-radius:50%;border:0.65cqh solid #0b0910;
+  background:radial-gradient(circle,rgba(30,24,40,.55) 0 60%,rgba(20,16,28,.72) 100%);
+  box-shadow:0.4cqh 0.5cqh 0 rgba(0,0,0,.8), inset 0 0 0 0.35cqh rgba(255,255,255,.18);
+  pointer-events:auto;touch-action:none;
+}
+#joy::before,#joy::after{content:'';position:absolute;background:rgba(255,255,255,.22)}
+#joy::before{left:12%;right:12%;top:50%;height:0.28cqh}
+#joy::after{top:12%;bottom:12%;left:50%;width:0.28cqh}
+#knob{
+  position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;
+  border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffdf6a,#f0a51e 70%);
+  border:0.55cqh solid #0b0910;
+  box-shadow:0.3cqh 0.4cqh 0 rgba(0,0,0,.7), inset -0.4cqh -0.5cqh 0 rgba(120,60,0,.35);
+}
+.btn{
+  position:absolute;border-radius:50%;border:0.7cqh solid #0b0910;
+  pointer-events:auto;touch-action:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-family:'Bangers';color:#fff;text-shadow:0.25cqh 0.25cqh 0 #000;
+  box-shadow:0.5cqh 0.65cqh 0 rgba(0,0,0,.85), inset 0 -0.85cqh 0 rgba(0,0,0,.25), inset 0 0.55cqh 0 rgba(255,255,255,.25);
+}
+.btn .t{font-size:3.1cqh;letter-spacing:0.1cqh;line-height:1}
+.btn .k{font-size:1.45cqh;opacity:.88;font-family:'Bangers'}
+#btnThrow{right:4%;bottom:12%;width:16cqh;height:16cqh;max-width:22cqw;max-height:22cqw;background:radial-gradient(circle at 38% 30%,#ff6a55,#c6281e 72%)}
+#btnJump{right:24.5%;bottom:3%;width:13.8cqh;height:13.8cqh;max-width:19cqw;max-height:19cqw;background:radial-gradient(circle at 38% 30%,#5fd8ff,#1d78c8 72%)}
+.btn.down{transform:translate(0.3cqh,0.4cqh);box-shadow:0.2cqh 0.25cqh 0 rgba(0,0,0,.85), inset 0 -0.4cqh 0 rgba(0,0,0,.25)}
+#speedlines{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s}
+#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 11cqh rgba(20,10,40,.35)}
+
+/* Overlays (Title & Summary) */
+.overlay{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  padding:4cqh 5cqw;
+  background:radial-gradient(circle at 50% 45%, rgba(18,11,28,0.28) 0%, rgba(12,8,20,0.68) 100%);
+  pointer-events:auto;
+  transition:opacity .22s ease;
+}
+.overlay.hidden{opacity:0;pointer-events:none}
+.card{
+  width:100%;max-width:90cqw;
+  background:#17131d;
+  border:0.7cqh solid #0b0910;
+  box-shadow:0.9cqh 1.1cqh 0 #0b0910, inset 0 0 0 0.35cqh #4a3b5c;
+  transform:skewX(-4deg);
+  padding:2.8cqh 5cqw 3.2cqh;
+  text-align:center;
+}
+.card > *{transform:skewX(4deg)}
+.badge{
+  display:inline-block;
+  background:#c6281e;color:#ffe7a3;
+  border:0.4cqh solid #0b0910;
+  box-shadow:0.3cqh 0.35cqh 0 #0b0910;
+  padding:0.35cqh 1.8cqh;
+  font-size:2.1cqh;letter-spacing:0.18cqh;
+  text-shadow:0.2cqh 0.2cqh 0 #000;
+  margin-bottom:1.1cqh;
+}
+.titleMain{
+  margin:0;
+  font-family:'Luckiest','Bangers',sans-serif;
+  font-size:6.4cqh;line-height:0.98;
+  color:#ffd63a;
+  text-shadow:0.45cqh 0.55cqh 0 #0b0910, -0.2cqh -0.2cqh 0 #0b0910, 0.2cqh -0.2cqh 0 #0b0910, -0.2cqh 0.2cqh 0 #0b0910;
+  letter-spacing:0.04em;
+}
+.subLine{
+  margin:1.3cqh 0 1.8cqh;
+  font-family:system-ui,-apple-system,sans-serif;
+  font-size:1.75cqh;font-weight:800;line-height:1.35;
+  color:#f2e8ff;
+  text-shadow:0 0.2cqh 0 #000;
+}
+.ctrlBar{
+  background:#231b2e;
+  border:0.38cqh solid #0b0910;
+  padding:1.0cqh 1.4cqh;
+  margin-bottom:2.2cqh;
+  font-size:2.0cqh;letter-spacing:0.07cqh;
+  color:#9ff4ff;text-shadow:0.18cqh 0.18cqh 0 #000;
+}
+.cta{
+  display:inline-block;
+  min-width:62%;
+  background:linear-gradient(180deg,#ffde4a 0%,#f09b18 100%);
+  color:#17101f;
+  border:0.6cqh solid #0b0910;
+  box-shadow:0.55cqh 0.7cqh 0 #0b0910, inset 0 0.35cqh 0 rgba(255,255,255,0.55);
+  font-family:'Luckiest','Bangers',sans-serif;
+  font-size:4.2cqh;letter-spacing:0.12cqh;
+  padding:1.2cqh 3.2cqh 0.9cqh;
+  cursor:pointer;
+  transition:transform .08s, box-shadow .08s;
+}
+.cta:active{transform:translate(0.3cqh,0.4cqh);box-shadow:0.25cqh 0.3cqh 0 #0b0910}
+.endBanner{
+  font-family:'Luckiest','Bangers',sans-serif;
+  font-size:5.1cqh;line-height:1.02;margin:0.2cqh 0 0.8cqh;
+  color:#ffd63a;text-shadow:0.4cqh 0.5cqh 0 #000;
+}
+.endBanner.over{color:#ff5a4a}
+.endScore{
+  font-size:5.6cqh;color:#fff;
+  text-shadow:0.35cqh 0.45cqh 0 #000;
+  margin:0.2cqh 0 1.6cqh;
+}
+.statsGrid{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.0cqh 1.4cqh;
+  margin-bottom:2.2cqh;text-align:left;
+}
+.statBox{
+  background:#231b2e;border:0.35cqh solid #0b0910;
+  padding:0.75cqh 1.2cqh;
+}
+.statBox .sl{font-size:1.55cqh;color:#ffc93a;letter-spacing:0.1cqh}
+.statBox .sv{font-size:3.1cqh;color:#fff;text-shadow:0.2cqh 0.2cqh 0 #000;line-height:1.05}
+body.in-overlay #joy, body.in-overlay #btnThrow, body.in-overlay #btnJump{opacity:0.22;pointer-events:none}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body class="in-overlay">
+<div id="stageWrap">
+  <div id="app">
+    <canvas id="c"></canvas>
+    <div id="ui">
+      <div id="speedlines"></div>
+      <div class="plaque" id="pScore"><div class="in"><div class="lbl">SCORE</div><div class="val" id="vScore">000000</div></div></div>
+      <div class="plaque" id="pPapers"><div class="in"><div class="lbl">PAPERS</div><div class="val" id="vPapers">20</div></div></div>
+      <div class="plaque" id="pCombo"><div class="in"><div class="lbl">COMBO</div><div class="val" id="vCombo">×1</div></div></div>
+      <button id="btnMute" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+        <svg id="icoSoundOn" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <svg id="icoSoundOff" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+      </button>
+      <div class="plaque" id="pSpeed"><div class="in" style="width:100%"><div class="lbl">SPEED <span id="vSpeed">18</span></div><div id="speedbar"><div id="speedfill"></div></div></div></div>
+      <div class="plaque" id="pHearts"><div class="in"><div id="heartsRow">
+        <svg class="heart" data-h="1" viewBox="0 0 24 24"><path fill="#ff4d4d" stroke="#0b0910" stroke-width="2" d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6.2 5c2.2 0 4 1.3 5.8 3.2C13.8 6.3 15.6 5 17.8 5 21.6 5 23.5 9.2 21.5 12.5 19 16.5 12 21 12 21z"/></svg>
+        <svg class="heart" data-h="2" viewBox="0 0 24 24"><path fill="#ff4d4d" stroke="#0b0910" stroke-width="2" d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6.2 5c2.2 0 4 1.3 5.8 3.2C13.8 6.3 15.6 5 17.8 5 21.6 5 23.5 9.2 21.5 12.5 19 16.5 12 21 12 21z"/></svg>
+        <svg class="heart" data-h="3" viewBox="0 0 24 24"><path fill="#ff4d4d" stroke="#0b0910" stroke-width="2" d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6.2 5c2.2 0 4 1.3 5.8 3.2C13.8 6.3 15.6 5 17.8 5 21.6 5 23.5 9.2 21.5 12.5 19 16.5 12 21 12 21z"/></svg>
+      </div></div></div>
+      <div class="plaque" id="pProg"><div class="in" style="width:100%"><div class="lbl">OAK ST. ▸</div><div id="progbar"><div id="progfill"></div><div id="progdot"></div></div></div></div>
+      <div id="pops"></div>
+      <div id="joy"><div id="knob"></div></div>
+      <div class="btn" id="btnThrow"><div class="t">THROW</div><div class="k">SPACE</div></div>
+      <div class="btn" id="btnJump"><div class="t">JUMP</div><div class="k">SHIFT</div></div>
+      <div id="vig"></div>
+      <div id="flash"></div>
+
+      <!-- Title Overlay -->
+      <div class="overlay" id="titleOverlay">
+        <div class="card">
+          <div class="badge">OAK ST. EXPRESS</div>
+          <h1 class="titleMain">PAPERBOY<br>VOXEL</h1>
+          <div class="subLine">Deliver to golden mailboxes · Bonk stray dogs · Smash non-subscriber windows!</div>
+          <div class="ctrlBar">JOYSTICK / WASD: STEER &amp; SPEED · THROW (SPACE) · JUMP (SHIFT)</div>
+          <button class="cta" id="btnPlay" type="button">PLAY</button>
+        </div>
+      </div>
+
+      <!-- Summary Overlay -->
+      <div class="overlay hidden" id="endOverlay">
+        <div class="card">
+          <div class="badge" id="endBadge">ROUTE COMPLETE</div>
+          <h2 class="endBanner" id="endTitle">OAK ST. COMPLETE!</h2>
+          <div class="endScore" id="endScore">000000</div>
+          <div class="statsGrid">
+            <div class="statBox"><div class="sl">SUBSCRIBERS</div><div class="sv" id="stSub">0 / 15</div></div>
+            <div class="statBox"><div class="sl">MAX COMBO</div><div class="sv" id="stCombo">×1</div></div>
+            <div class="statBox"><div class="sl">DOGS BONKED</div><div class="sv" id="stDogs">0</div></div>
+            <div class="statBox"><div class="sl">WINDOWS SMASHED</div><div class="sv" id="stWins">0</div></div>
+            <div class="statBox" style="grid-column:1 / -1"><div class="sl">OBSTACLES HIT</div><div class="sv" id="stObs">0</div></div>
+          </div>
+          <button class="cta" id="btnAgain" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside id="deskHint">
+    <h3>OAK ST. CONTROLS</h3>
+    <div class="row"><span class="kcap">W A S D</span> / Arrows: Steer &amp; Speed</div>
+    <div class="row"><span class="kcap">SPACE</span> / <span class="kcap">J</span>: Throw Paper</div>
+    <div class="row"><span class="kcap">SHIFT</span> / <span class="kcap">K</span>: Jump</div>
+    <div class="row"><span class="kcap">M</span>: Mute Audio</div>
+    <div class="tip">Pro tip: Speed up &amp; steer left while throwing to whip papers deep into house windows! Grab cyan bundles for +6 papers.</div>
+  </aside>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/" } }</script>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
