@@ -914,24 +914,25 @@ function addObstacle(type, x, z, opts = {}) {
 }
 
 // authored obstacle layout (ahead of start so screenshots read well)
+// Obstacle count reduced ~30% (23 -> 16), spaced out, every type kept
 addObstacle('cone', 1.6, 17);
-addObstacle('cone', 2.2, 18.6);
-addObstacle('dog', -3.9, 24);
-addObstacle('trench', -0.9, 33);
-addObstacle('puddle', 1.8, 41);
-addObstacle('cone', -1.8, 47);
-addObstacle('car', 1.2, 56, { vz: 2.2, color: 0xc8453a });
-addObstacle('ramp', -1.2, 66);
-addObstacle('dog', -1.0, 76);
-addObstacle('cone', 0.6, 84);
-addObstacle('trench', 1.0, 94);
+addObstacle('dog', -3.9, 27);
+addObstacle('trench', -0.9, 38);
+addObstacle('puddle', 1.8, 45);
+addObstacle('car', 1.2, 58, { vz: 2.2, color: 0xc8453a });
+addObstacle('ramp', -1.2, 68);
+addObstacle('dog', -1.0, 80);
+addObstacle('cone', 0.6, 91);
 addObstacle('car', -1.6, 106, { vz: 0, color: 0x3d6fb5 });
-addObstacle('puddle', -0.4, 116);
-for (let z = 126; z < STREET_LEN - 12; z += 11) {
-  const k = Math.floor(z / 11) % 5;
-  const x = [-2.0, 1.4, -0.4, 2.0, -1.2][k];
-  addObstacle(['cone', 'dog', 'puddle', 'trench', 'cone'][k], x, z);
-}
+for (const [type, x, z] of [
+  ['puddle', -0.4, 120],
+  ['trench', 1.0, 134],
+  ['cone', -2.0, 148],
+  ['dog', 1.4, 162],
+  ['puddle', 2.0, 176],
+  ['trench', -1.2, 190],
+  ['cone', 1.6, 206],
+]) addObstacle(type, x, z);
 for (const o of obstacles) { o.initX = o.x; o.initZ = o.z; }
 
 // ------------------------------------------------------------------ finish arch at STREET_LEN
@@ -1160,28 +1161,22 @@ const keys = {};
 const joy = { active: false, x: 0, y: 0, id: null };
 let time = 0, shake = 0;
 const GRAV = 18;
-// fixed base throw impulse in the rider's local frame (left = toward the houses, fwd = along the street)
-const BASE_THROW_LEFT = 6.3;
-const BASE_THROW_UP = 4.3;
-const BASE_THROW_FWD = 0;
-const INHERIT = 1.15;
+// Fixed flight curve in the rider's frame: no joystick, speed, accel/brake or jump coupling.
+// Throw power boosted +30% (6.3 -> 8.19 left, 4.3 -> 5.59 up).
+const THROW_POWER = 1.30;
+const BASE_THROW_LEFT = 6.3 * THROW_POWER;
+const BASE_THROW_UP = 4.3 * THROW_POWER;
+// fixed forward lead relative to the bike; the paper rides along with the bike's current
+// forward speed so the arc/landing ring stay locked relative to the rider at any speed
+const BASE_FWD = 1.2;
 
-// launch vector = fixed base impulse + bike motion coupling (speed, accel/brake, lateral steering)
 function throwVector() {
-  const accel = P.iy || 0;          // +1 accelerating, -1 braking
-  const punch = accel >= 0 ? 1 + 0.18 * accel : 1 + 0.14 * accel; // accel adds punch, braking softens
-  // steering left (toward houses) = negative ix / negative vx in sim space
-  const steerIn = -(P.ix || 0);     // + when steering toward the houses
-  const latVel = -(P.vx || 0);      // + when the bike is moving toward the houses
-  const lateralPush = steerIn * 3.0 + latVel * 0.45;
-  const vLeft = Math.max(1.2, BASE_THROW_LEFT * punch + lateralPush);
-  const accelBoost = accel >= 0 ? accel * 2.6 : accel * 1.8;
   return {
     sx: P.x - 0.35, sy: 1.35 + P.y, sz: P.z + 0.1,
-    vx: -vLeft,
-    vy: BASE_THROW_UP * punch + (P.airborne ? P.vy * 0.5 : 0),
-    vz: BASE_THROW_FWD + P.speed * INHERIT + accelBoost,
-    g: GRAV, punch,
+    vx: -BASE_THROW_LEFT,
+    vy: BASE_THROW_UP,
+    vz: P.speed + BASE_FWD,
+    g: GRAV, punch: 1,
   };
 }
 
