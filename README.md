@@ -9,7 +9,7 @@ A Borderlands-inked 3D voxel arcade tribute to classic *Paperboy*, built with **
 ## Features
 - **Borderlands-Style Cel-Shaded Voxels**: Hand-inked procedural wear/hatch textures, 4-band toon shading, uniform-thickness vertex-extruded black outlines, and golden-hour comic shadows.
 - **Varied Suburban Street (Oak St.)**: 20 houses across 5 voxel architectural archetypes (porch bungalow, garage colonial, steep-roof cottage, brick corner shop with awning, split-level modern), varied fences, trees, lawn props, traffic cones, trenches, puddles, ramps, moving cars, stray dogs, and a checkered finish arch.
-- **Fixed Throw Arc (+30% Power)**: Every newspaper follows the same fixed flight curve relative to the bike. The joystick steers and changes speed only; it never changes the throw's landing point. Leftward and upward throw speed are 30% stronger than the original (6.3 → 8.19, 4.3 → 5.59). Aim by riding into position: the right lane drops papers near the curb mailboxes, and riding toward the left curb reaches lawns, porches, and house windows.
+- **Straight-Left Throw (+30% Power)**: Papers fly straight to the left with a natural upward arc. There is no dotted trajectory or landing reticle. Steering never aims the throw. The paper carries 55% of the bike's current forward speed, so riding faster sends it farther ahead and timing the throw matters. Leftward and upward throw speed stay 30% stronger than the original (6.3 → 8.19, 4.3 → 5.59).
 - **Easier Obstacle Spacing**: 16 road obstacles (down from 23, about 30% fewer), spaced out, with cones, trenches, puddles, ramps, dogs, and cars all still present.
 - **Arcade Interactions**:
   - **Golden Mailboxes (Subscribers)**: Deliver for `+250 x Combo` points.

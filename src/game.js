@@ -1113,30 +1113,7 @@ function burst(x, y, z, colors, n = 14, speed = 4) {
   }
 }
 
-// landing indicator: dashed arc + reticle
-const ARC_N = 26;
-const arcDots = [];
-for (let i = 0; i < ARC_N; i++) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xfff4c0 : 0xffd23a }));
-  stage.add(m); arcDots.push(m);
-}
-const reticle = new THREE.Group(); stage.add(reticle);
-{
-  const mat = new THREE.MeshBasicMaterial({ color: 0xffe14a, depthTest: true });
-  const dark = new THREE.MeshBasicMaterial({ color: 0x0c0810 });
-  const ringO = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 24), dark); ringO.rotation.x = -Math.PI / 2; ringO.position.y = 0.0;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.76, 24), mat);
-  ring.rotation.x = -Math.PI / 2;
-  reticle.add(ringO, ring);
-  for (let k = 0; k < 4; k++) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(k % 2 ? 0.12 : 0.5, 0.03, k % 2 ? 0.5 : 0.12), mat);
-    const a = (k / 4) * Math.PI * 2;
-    t.position.set(Math.cos(a) * 1.0, 0, Math.sin(a) * 1.0);
-    reticle.add(t);
-  }
-  const c = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 0.18), mat); reticle.add(c);
-  reticle.children.forEach((o, i) => { o.position.y = 0.13 + i * 0.002; o.renderOrder = 2; });
-}
+// aim assist removed: no trajectory arc dots, no landing reticle
 
 // ------------------------------------------------------------------ state
 const TOTAL_SUBSCRIBERS = mailboxes.filter((m) => m.subscriber && m.z >= 0 && m.z <= STREET_LEN).length;
@@ -1161,21 +1138,20 @@ const keys = {};
 const joy = { active: false, x: 0, y: 0, id: null };
 let time = 0, shake = 0;
 const GRAV = 18;
-// Fixed flight curve in the rider's frame: no joystick, speed, accel/brake or jump coupling.
-// Throw power boosted +30% (6.3 -> 8.19 left, 4.3 -> 5.59 up).
+// Straight-left toss: steering never aims the throw. Throw power stays +30% (8.19 left, 5.59 up).
+// The paper carries a subtle share of the bike's live forward speed, so faster riding
+// sends it further ahead and the player has to anticipate timing.
 const THROW_POWER = 1.30;
 const BASE_THROW_LEFT = 6.3 * THROW_POWER;
 const BASE_THROW_UP = 4.3 * THROW_POWER;
-// fixed forward lead relative to the bike; the paper rides along with the bike's current
-// forward speed so the arc/landing ring stay locked relative to the rider at any speed
-const BASE_FWD = 1.2;
+const FWD_CARRY = 0.55;
 
 function throwVector() {
   return {
     sx: P.x - 0.35, sy: 1.35 + P.y, sz: P.z + 0.1,
     vx: -BASE_THROW_LEFT,
     vy: BASE_THROW_UP,
-    vz: P.speed + BASE_FWD,
+    vz: P.speed * FWD_CARRY,
     g: GRAV, punch: 1,
   };
 }
@@ -1732,28 +1708,6 @@ function update(dt) {
     b.m.scale.setScalar(Math.max(0.01, Math.min(1, b.life * 2)));
     if (b.life <= 0 || b.m.position.y < 0) { stage.remove(b.m); bursts.splice(i, 1); }
   }
-
-  // indicator: same launch vector & gravity as the real throw
-  const lp = landingPrediction();
-  const nPts = lp.pts.length;
-  const deep = lp.hitWin || lp.x < -6.6;
-  const arcCol = lp.hitWin ? 0x7ff0ff : deep ? 0xff8a3a : (lp.x > -3.0 ? 0xfff4c0 : 0xffd23a);
-  for (let i = 0; i < ARC_N; i++) {
-    const d = arcDots[i];
-    const idx = Math.min(nPts - 1, Math.floor(((i + 1) / (ARC_N + 1)) * nPts));
-    const q = lp.pts[Math.max(0, idx)];
-    d.position.set(-q.x, q.y, q.z);
-    d.rotation.y = time * 2 + i;
-    d.material.color.setHex(i % 2 ? 0xfff4c0 : arcCol);
-    if (deep && i % 2 === 0) d.material.color.setHex(arcCol);
-    d.visible = playing && P.papers > 0 && idx < nPts;
-    d.scale.setScalar((deep ? 1.15 : 0.85) + 0.3 * Math.sin(time * 6 - i * 0.5));
-  }
-  reticle.visible = playing && P.papers > 0;
-  reticle.position.set(-lp.x, Math.max(0, lp.hitWin ? lp.y : 0), lp.z);
-  reticle.children.forEach((c) => { if (c.material && c.material.color && c.userData.base !== 0x0c0810) c.material.color.setHex(lp.hitWin ? 0x7ff0ff : deep ? 0xff8a3a : 0xffe14a); });
-  reticle.rotation.y = time * 0.8;
-  const pulse = 1 + Math.sin(time * 5) * 0.06; reticle.scale.set(pulse, 1, pulse);
 
   // pops (clamped horizontally & vertically inside viewport so badges never clip)
   for (let i = pops.length - 1; i >= 0; i--) {
